@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ xem trước kết quả tìm kiếm Google</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8fafc;
+        }
+
+        input,
+        textarea {
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px #e0e7ff;
+        }
+
+        .google-title {
+            color: #1a0dab;
+            font-size: 20px;
+            line-height: 1.3;
+        }
+
+        .google-url {
+            color: #202124;
+            font-size: 14px;
+        }
+
+        .google-description {
+            color: #4d5156;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .mobile-preview {
+            max-width: 375px;
+            margin: auto;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-slate-800">
+
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-5 py-5">
+            <h1 class="text-2xl font-bold text-indigo-600">
+                SERP Preview Tool
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Xem trước tiêu đề và mô tả website trên kết quả tìm kiếm Google.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-5 py-10">
+
+        <div class="grid lg:grid-cols-2 gap-6">
+
+            <!-- FORM NHẬP LIỆU -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+
+                <h2 class="text-lg font-bold mb-5">
+                    Thông tin SEO
+                </h2>
+
+                <div class="mb-5">
+                    <label class="block font-semibold text-sm mb-2">
+                        Tiêu đề SEO (Meta Title)
+                    </label>
+
+                    <input type="text" id="metaTitle" maxlength="150"
+                        placeholder="Ví dụ: Hướng dẫn học lập trình web cho người mới"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3">
+
+                    <div class="flex justify-between mt-2 text-sm">
+                        <span class="text-slate-500">
+                            Tiêu đề nên ngắn gọn, dễ hiểu.
+                        </span>
+                        <span id="titleCount" class="font-semibold text-indigo-600">
+                            0 ký tự
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block font-semibold text-sm mb-2">
+                        URL Website
+                    </label>
+
+                    <input type="text" id="metaUrl" placeholder="https://example.com"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3">
+                </div>
+
+                <div class="mb-5">
+                    <label class="block font-semibold text-sm mb-2">
+                        Mô tả SEO (Meta Description)
+                    </label>
+
+                    <textarea id="metaDescription" rows="5" maxlength="320"
+                        placeholder="Nhập mô tả ngắn gọn về nội dung trang web..."
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3"></textarea>
+
+                    <div class="flex justify-between mt-2 text-sm">
+                        <span class="text-slate-500">
+                            Mô tả nội dung chính của trang.
+                        </span>
+                        <span id="descriptionCount" class="font-semibold text-indigo-600">
+                            0 ký tự
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="loadExample()"
+                        class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition">
+                        Dùng dữ liệu mẫu
+                    </button>
+
+                    <button onclick="clearForm()"
+                        class="flex-1 border border-slate-300 hover:bg-slate-50 font-semibold py-3 rounded-xl transition">
+                        Xóa nội dung
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- PREVIEW -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+                    <h2 class="text-lg font-bold">
+                        Xem trước Google
+                    </h2>
+
+                    <div class="flex bg-slate-100 p-1 rounded-lg">
+                        <button id="desktopBtn" onclick="changeView('desktop')"
+                            class="px-4 py-2 text-sm rounded-md bg-white shadow-sm font-semibold">
+                            Desktop
+                        </button>
+
+                        <button id="mobileBtn" onclick="changeView('mobile')"
+                            class="px-4 py-2 text-sm rounded-md text-slate-600">
+                            Mobile
+                        </button>
+                    </div>
+                </div>
+
+                <div id="previewContainer" class="border border-slate-200 rounded-xl p-5 min-h-64">
+
+                    <div class="flex items-center gap-2 mb-5">
+                        <div class="w-7 h-7 rounded-full bg-white border flex items-center justify-center">
+                            <span class="text-lg font-bold text-blue-600">G</span>
+                        </div>
+
+                        <span class="text-lg font-medium text-slate-700">
+                            Google
+                        </span>
+                    </div>
+
+                    <div class="mb-1">
+                        <p id="previewUrl" class="google-url">
+                            https://example.com
+                        </p>
+                    </div>
+
+                    <h3 id="previewTitle" class="google-title mb-1">
+                        Tiêu đề trang web của bạn
+                    </h3>
+
+                    <p id="previewDescription" class="google-description">
+                        Mô tả trang web sẽ hiển thị ở đây khi người dùng tìm kiếm trên Google.
+                    </p>
+
+                </div>
+
+                <div class="mt-5 bg-indigo-50 rounded-xl p-4">
+                    <h3 class="font-bold text-indigo-800 mb-3">
+                        Đánh giá nội dung SEO
+                    </h3>
+
+                    <div class="space-y-3 text-sm">
+
+                        <div class="flex justify-between gap-3">
+                            <span>Tiêu đề SEO</span>
+                            <span id="titleStatus" class="font-semibold text-slate-500">
+                                Chưa nhập
+                            </span>
+                        </div>
+
+                        <div class="flex justify-between gap-3">
+                            <span>Mô tả SEO</span>
+                            <span id="descriptionStatus" class="font-semibold text-slate-500">
+                                Chưa nhập
+                            </span>
+                        </div>
+
+                        <div class="flex justify-between gap-3">
+                            <span>URL Website</span>
+                            <span id="urlStatus" class="font-semibold text-slate-500">
+                                Chưa nhập
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <button onclick="copySEO()"
+                    class="w-full mt-5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition">
+                    Sao chép thông tin SEO
+                </button>
+
+                <p id="message" class="text-center text-sm text-emerald-600 mt-3"></p>
+
+            </section>
+
+        </div>
+
+        <section class="mt-8 bg-white border border-slate-200 rounded-2xl p-6">
+            <h2 class="font-bold text-lg mb-3">
+                Hướng dẫn sử dụng
+            </h2>
+
+            <ul class="text-sm text-slate-600 space-y-2">
+                <li>1. Nhập tiêu đề SEO cho trang web.</li>
+                <li>2. Nhập URL website của bạn.</li>
+                <li>3. Viết mô tả ngắn gọn về nội dung trang.</li>
+                <li>4. Xem trước kết quả trên giao diện Desktop hoặc Mobile.</li>
+                <li>5. Sao chép thông tin SEO để sử dụng cho website.</li>
+            </ul>
+
+            <p class="text-xs text-slate-400 mt-4">
+                Lưu ý: Đây là bản xem trước mô phỏng. Google có thể tự thay đổi tiêu đề và mô tả hiển thị trên kết quả
+                tìm kiếm.
+            </p>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-6 text-sm text-slate-400">
+        SERP Preview Tool © 2026
+    </footer>
+
+    <script>
+        const metaTitle = document.getElementById("metaTitle");
+        const metaUrl = document.getElementById("metaUrl");
+        const metaDescription = document.getElementById("metaDescription");
+
+        const previewTitle = document.getElementById("previewTitle");
+        const previewUrl = document.getElementById("previewUrl");
+        const previewDescription = document.getElementById("previewDescription");
+
+        let currentView = "desktop";
+
+        function updatePreview() {
+            const title = metaTitle.value.trim();
+            const url = metaUrl.value.trim();
+            const description = metaDescription.value.trim();
+
+            previewTitle.textContent = title || "Tiêu đề trang web của bạn";
+            previewDescription.textContent = description ||
+                "Mô tả trang web sẽ hiển thị ở đây khi người dùng tìm kiếm trên Google.";
+
+            previewUrl.textContent = formatUrl(url);
+
+            document.getElementById("titleCount").textContent =
+                metaTitle.value.length + " ký tự";
+
+            document.getElementById("descriptionCount").textContent =
+                metaDescription.value.length + " ký tự";
+
+            updateStatus();
+        }
+
+        function formatUrl(value) {
+            if (!value) return "https://example.com";
+
+            try {
+                const url = new URL(
+                    /^https?:\/\//i.test(value) ? value : "https://" + value
+                );
+
+                return url.hostname + url.pathname;
+            } catch {
+                return value;
+            }
+        }
+
+        function updateStatus() {
+            const titleLength = metaTitle.value.trim().length;
+            const descriptionLength = metaDescription.value.trim().length;
+            const url = metaUrl.value.trim();
+
+            const titleStatus = document.getElementById("titleStatus");
+            const descriptionStatus = document.getElementById("descriptionStatus");
+            const urlStatus = document.getElementById("urlStatus");
+
+            if (!titleLength) {
+                titleStatus.textContent = "Chưa nhập";
+                titleStatus.className = "font-semibold text-slate-500";
+            } else if (titleLength <= 60) {
+                titleStatus.textContent = "Độ dài phù hợp";
+                titleStatus.className = "font-semibold text-emerald-600";
+            } else {
+                titleStatus.textContent = "Khá dài";
+                titleStatus.className = "font-semibold text-orange-600";
+            }
+
+            if (!descriptionLength) {
+                descriptionStatus.textContent = "Chưa nhập";
+                descriptionStatus.className = "font-semibold text-slate-500";
+            } else if (descriptionLength <= 160) {
+                descriptionStatus.textContent = "Độ dài phù hợp";
+                descriptionStatus.className = "font-semibold text-emerald-600";
+            } else {
+                descriptionStatus.textContent = "Khá dài";
+                descriptionStatus.className = "font-semibold text-orange-600";
+            }
+
+            if (!url) {
+                urlStatus.textContent = "Chưa nhập";
+                urlStatus.className = "font-semibold text-slate-500";
+            } else {
+                try {
+                    new URL(/^https?:\/\//i.test(url) ? url : "https://" + url);
+                    urlStatus.textContent = "URL hợp lệ";
+                    urlStatus.className = "font-semibold text-emerald-600";
+                } catch {
+                    urlStatus.textContent = "URL chưa hợp lệ";
+                    urlStatus.className = "font-semibold text-red-600";
+                }
+            }
+        }
+
+        function changeView(view) {
+            currentView = view;
+
+            const container = document.getElementById("previewContainer");
+            const desktopBtn = document.getElementById("desktopBtn");
+            const mobileBtn = document.getElementById("mobileBtn");
+
+            if (view === "mobile") {
+                container.classList.add("mobile-preview");
+
+                mobileBtn.className =
+                    "px-4 py-2 text-sm rounded-md bg-white shadow-sm font-semibold";
+
+                desktopBtn.className =
+                    "px-4 py-2 text-sm rounded-md text-slate-600";
+            } else {
+                container.classList.remove("mobile-preview");
+
+                desktopBtn.className =
+                    "px-4 py-2 text-sm rounded-md bg-white shadow-sm font-semibold";
+
+                mobileBtn.className =
+                    "px-4 py-2 text-sm rounded-md text-slate-600";
+            }
+        }
+
+        function loadExample() {
+            metaTitle.value = "Hướng dẫn học lập trình web cho người mới";
+            metaUrl.value = "https://example.com/hoc-lap-trinh-web";
+            metaDescription.value =
+                "Khám phá hướng dẫn học lập trình web từ cơ bản đến nâng cao. Tìm hiểu HTML, CSS, JavaScript và các kiến thức cần thiết để trở thành lập trình viên.";
+
+            updatePreview();
+        }
+
+        function clearForm() {
+            metaTitle.value = "";
+            metaUrl.value = "";
+            metaDescription.value = "";
+
+            updatePreview();
+
+            document.getElementById("message").textContent = "";
+        }
+
+        async function copySEO() {
+            const title = metaTitle.value.trim();
+            const url = metaUrl.value.trim();
+            const description = metaDescription.value.trim();
+
+            if (!title && !url && !description) {
+                alert("Vui lòng nhập ít nhất một thông tin SEO!");
+                return;
+            }
+
+            const content =
+                "META TITLE: " + title +
+                "\nURL: " + url +
+                "\nMETA DESCRIPTION: " + description;
+
+            try {
+                await navigator.clipboard.writeText(content);
+
+                document.getElementById("message").textContent =
+                    "Đã sao chép thông tin SEO thành công!";
+            } catch (error) {
+                const temp = document.createElement("textarea");
+                temp.value = content;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand("copy");
+                temp.remove();
+
+                document.getElementById("message").textContent =
+                    "Đã sao chép thông tin SEO!";
+            }
+        }
+
+        metaTitle.addEventListener("input", updatePreview);
+        metaUrl.addEventListener("input", updatePreview);
+        metaDescription.addEventListener("input", updatePreview);
+
+        updatePreview();
+    </script>
+
+</body>
+
+</html>
